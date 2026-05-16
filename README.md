@@ -2,6 +2,26 @@
 
 Plan Financiero y Simulador DCA.
 
+## ¿Qué es TerminalFinancieroPro?
+
+**TerminalFinancieroPro** es una herramienta financiera personal de escritorio diseñada para gestionar flujos de caja, simular compras mediante ahorros progresivos (DCA) y mantener un control estricto de tu portafolio de inversión. Está construida usando **Electron**, permitiendo persistencia de datos local de manera segura y actualizaciones automáticas.
+
+### Características Principales
+
+* **Consola Central (Dashboard):** 
+  * **Gestión de Quincenas:** Registra tu flujo bruto quincenal y liquídalo descontando gastos fijos para calcular el capital libre real.
+  * **Balance de Portafolio:** Visualiza de forma interactiva la distribución de tus activos en ETFs, Oro, Criptomonedas y Dólares (USD).
+  * **Seguimiento Histórico:** Gráficos que trazan la curva de depósitos totales y crecimiento del patrimonio a través del tiempo.
+  * **Simulador de Objetivos:** Añade metas financieras (ej. compras grandes) y el sistema calculará automáticamente la viabilidad y cuántas quincenas necesitas sacrificar de tu capital libre para alcanzarlas sin endeudarte.
+  * **Visualizador de Mercado:** Integración en tiempo real con TradingView para revisar activos financieros clave.
+  * **Control Fiscal y de Riesgo:** Monitor del fondo de emergencia y barra de seguimiento del umbral fiscal tributario (DIAN) para no pasarse del tope legal.
+* **Módulo de Gastos Variables:**
+  * Registro rápido de egresos organizados por etiquetas/categorías.
+  * Visualización del consumo mediante gráficos de barras para diagnosticar rápidamente fugas de capital en la quincena actual.
+* **Personalización y Accesibilidad:**
+  * Soporte nativo para modo Oscuro y Claro.
+  * Selector dinámico del color de acento de toda la interfaz gráfica.
+
 ## Manual de Instalación
 
 Existen dos formas de instalar y usar **TerminalFinancieroPro**: descargando el instalador para usar la aplicación directamente o instalando desde el código fuente para desarrollo.
