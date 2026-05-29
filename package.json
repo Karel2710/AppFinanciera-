@@ -1,6 +1,6 @@
 {
   "name": "TerminalFinancieroPro",
-  "version": "1.1.1",
+  "version": "1.1.4",
   "description": "Plan Financiero y Simulador DCA",
   "main": "main.js",
   "scripts": {

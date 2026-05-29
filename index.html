@@ -1,187 +1,1901 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Terminal Financiero Pro</title>
-  
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://s3.tradingview.com/tv.js"></script>
+  <title>Terminal Financiero Core — Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@300;400;500;600&display=swap"
+    rel="stylesheet">
+  <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  
-  <!-- CSS separado -->
-  <link rel="stylesheet" href="styles.css">
+  <style>
+    :root {
+      /* ===== OBSIDIAN LEDGER — sistema editorial oscuro ===== */
+      --bg-main: #0a0b0d;
+      --bg-sec: #111316;
+      --surface: #16181c;
+      --surface-2: #1c1f24;
+      --white: #ece8e1;
+      --gray: #8b8a85;
+      --gray-dim: #5c5b57;
+      --gold: #c8a25a;
+      --gold-light: #e8d4a0;
+      --gold-dim: rgba(200, 162, 90, 0.14);
+      --red: #e0625e;
+      --green: #6bbf94;
+      --blue: #7497c9;
+      --lemon: #7fc9a0;
+      --arq: #8a93d6;
+      --nu: #a78bd6;
+      --glass-bg: rgba(22, 24, 28, 0.72);
+      --glass-border: rgba(236, 232, 225, 0.08);
+      --hairline: rgba(236, 232, 225, 0.10);
+      --select-bg: #16181c;
+      --select-text: #ece8e1;
+      --font-display: 'Fraunces', Georgia, serif;
+      --font-mono: 'IBM Plex Mono', 'DM Mono', monospace;
+      --shadow-card: 0 1px 0 rgba(255,255,255,0.03) inset, 0 18px 40px -24px rgba(0,0,0,0.8);
+      --radius: 14px;
+    }
+
+    body.light-mode {
+      --bg-main: #f5f3ee;
+      --bg-sec: #eceae3;
+      --surface: #fbfaf6;
+      --surface-2: #f2efe8;
+      --white: #14110d;
+      --gray: #6b685f;
+      --gray-dim: #9a978d;
+      --gold: #9a7b34;
+      --gold-light: #7a611f;
+      --gold-dim: rgba(154, 123, 52, 0.12);
+      --glass-bg: rgba(251, 250, 246, 0.82);
+      --glass-border: rgba(20, 17, 13, 0.10);
+      --hairline: rgba(20, 17, 13, 0.10);
+      --select-bg: #fbfaf6;
+      --select-text: #14110d;
+      --shadow-card: 0 1px 0 rgba(255,255,255,0.6) inset, 0 18px 40px -28px rgba(20,17,13,0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-mono);
+    }
+
+    body {
+      background: var(--bg-main);
+      color: var(--white);
+      padding: 0;
+      overflow-x: hidden;
+      min-height: 100vh;
+      font-feature-settings: "tnum" 1, "lnum" 1;
+      transition: background 0.4s, color 0.4s;
+    }
+
+    /* Ambiente: vignette cálida + grano fino */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(ellipse at 12% -10%, rgba(200, 162, 90, 0.06), transparent 45%),
+        radial-gradient(ellipse at 100% 0%, rgba(116, 151, 201, 0.05), transparent 40%),
+        radial-gradient(ellipse at 50% 120%, rgba(0, 0, 0, 0.5), transparent 60%);
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    ::selection { background: var(--gold-dim); color: var(--white); }
+
+    /* Reveal escalonado al cargar */
+    @keyframes ledgerRise {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .tooltip-help {
+      cursor: help;
+      border-bottom: 1px dotted var(--gray);
+      display: inline-block;
+    }
+
+    /* ================= HEADER CENTRALIZADO (ESTILO UNINORTE) ================= */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: color-mix(in srgb, var(--bg-main) 88%, transparent);
+      backdrop-filter: blur(14px) saturate(1.1);
+      -webkit-backdrop-filter: blur(14px) saturate(1.1);
+      border-bottom: 1px solid var(--hairline);
+      transition: background 0.4s;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 34px 14px;
+    }
+
+    .title {
+      font-family: var(--font-display);
+      font-optical-sizing: auto;
+      font-size: 1.75rem;
+      font-weight: 600;
+      color: var(--white);
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .title::before {
+      content: '';
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 0 4px var(--gold-dim);
+    }
+
+    .top-widgets {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--gray);
+    }
+
+    .top-widgets span {
+      color: var(--white);
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .btn-settings {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      color: var(--white);
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 0.95rem;
+    }
+
+    .btn-settings:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+      transform: translateY(-1px);
+    }
+
+    .main-nav {
+      padding: 0 34px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      overflow-x: auto;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 2px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--gray);
+      padding: 15px 18px;
+      cursor: pointer;
+      font-family: var(--font-mono);
+      font-weight: 500;
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: color 0.2s, border-color 0.2s;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      color: var(--white);
+    }
+
+    .tab-btn.active {
+      color: var(--gold);
+      border-bottom: 2px solid var(--gold);
+    }
+
+    .q-status {
+      color: var(--gray);
+      font-size: 0.72rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: var(--surface);
+      padding: 7px 15px;
+      border-radius: 999px;
+      border: 1px solid var(--hairline);
+      white-space: nowrap;
+    }
+
+    /* ================= CONTENEDOR PRINCIPAL ================= */
+    .app-container {
+      padding: 34px;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    .view-content {
+      display: none;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 18px;
+      width: 100%;
+    }
+
+    .view-content.active {
+      display: grid;
+    }
+
+    /* Reveal escalonado de las cards al activar una vista */
+    .view-content.active > .card,
+    .view-content.active > .col-span-4,
+    .view-content.active > .col-span-6,
+    .view-content.active > .col-span-8 {
+      animation: ledgerRise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .view-content.active > *:nth-child(2) { animation-delay: 0.05s; }
+    .view-content.active > *:nth-child(3) { animation-delay: 0.10s; }
+    .view-content.active > *:nth-child(4) { animation-delay: 0.15s; }
+    .view-content.active > *:nth-child(5) { animation-delay: 0.20s; }
+    .view-content.active > *:nth-child(6) { animation-delay: 0.25s; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.25s, transform 0.25s;
+    }
+
+    /* Hairline de acento superior */
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-dim) 30%, var(--gold) 50%, var(--gold-dim) 70%, transparent);
+      opacity: 0.5;
+    }
+
+    .card:hover {
+      border-color: color-mix(in srgb, var(--gold) 35%, var(--hairline));
+    }
+
+    .col-span-12 { grid-column: span 12; }
+    .col-span-8 { grid-column: span 8; }
+    .col-span-6 { grid-column: span 6; }
+    .col-span-4 { grid-column: span 4; }
+
+    .metric-title {
+      font-size: 0.68rem;
+      color: var(--gray);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .metric-value {
+      font-family: var(--font-display);
+      font-optical-sizing: auto;
+      font-size: 2.6rem;
+      font-weight: 500;
+      color: var(--white);
+      line-height: 1.05;
+      letter-spacing: -0.015em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-value.gold {
+      color: var(--gold);
+    }
+
+    select,
+    option {
+      background-color: var(--select-bg) !important;
+      color: var(--select-text) !important;
+    }
+
+    select {
+      background: var(--surface-2);
+      border: 1px solid var(--hairline);
+      color: var(--white);
+      padding: 8px 10px;
+      border-radius: 8px;
+      outline: none;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-family: var(--font-mono);
+      transition: border-color 0.2s;
+    }
+
+    select:hover { border-color: var(--gold); }
+
+    .input-monto,
+    .input-meta {
+      background: var(--surface-2);
+      border: 1px solid var(--hairline);
+      color: var(--white);
+      padding: 11px 13px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-family: var(--font-mono);
+      outline: none;
+      width: 100%;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .input-monto::placeholder,
+    .input-meta::placeholder { color: var(--gray-dim); }
+
+    .input-monto:focus,
+    .input-meta:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px var(--gold-dim);
+    }
+
+    .btn {
+      background: var(--gold);
+      color: #0a0b0d;
+      border: 1px solid var(--gold);
+      padding: 11px 20px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s, filter 0.2s;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-size: 0.72rem;
+    }
+
+    body.light-mode .btn {
+      color: #fbfaf6;
+      background: var(--white);
+      border-color: var(--white);
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px -10px var(--gold);
+      filter: brightness(1.05);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--hairline);
+      color: var(--white);
+      box-shadow: none;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--gold);
+      background: var(--gold-dim);
+      color: var(--gold);
+      box-shadow: none;
+    }
+
+    .flex-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .tooltip-help {
+      cursor: help;
+      border-bottom: 1px dotted var(--gray-dim);
+    }
+
+    .dian-bar-bg {
+      width: 100%;
+      height: 7px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+      border: 1px solid var(--hairline);
+    }
+
+    .dian-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--green), var(--gold), var(--red));
+      width: 0%;
+      transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .budget-bar-bg {
+      width: 100%;
+      height: 6px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+      cursor: pointer;
+      border: 1px solid var(--hairline);
+    }
+
+    .budget-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.4s ease;
+    }
+
+    input[type="range"] { accent-color: var(--gold); }
+
+    /* MODALES */
+    #settings-modal, #info-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      z-index: 9999;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    #settings-modal.active, #info-modal.active {
+      display: flex;
+      animation: ledgerRise 0.35s ease both;
+    }
+
+    .modal-content {
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 26px;
+      padding-right: 18px;
+      width: 460px;
+      background: var(--bg-sec);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      box-shadow: 0 30px 80px -30px rgba(0,0,0,0.9);
+    }
+
+    .modal-content h2, .modal-content h3, .modal-content h4 {
+      font-family: var(--font-display);
+      font-weight: 600;
+    }
+
+    .modal-content h3 { margin-top: 18px; margin-bottom: 6px; font-size: 1rem; color: var(--white); }
+    .settings-group { margin-bottom: 18px; }
+
+    .settings-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 0.82rem;
+      color: var(--gray);
+    }
+
+    .meta-item {
+      background: var(--surface-2);
+      border: 1px solid var(--hairline);
+      padding: 12px;
+      border-radius: 10px;
+      margin-top: 8px;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s, transform 0.15s;
+    }
+
+    .meta-item:hover {
+      border-color: var(--gold);
+      transform: translateX(2px);
+    }
+
+    .meta-item.selected {
+      border-color: var(--gold);
+      background: var(--gold-dim);
+    }
+
+    .gasto-item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--hairline);
+      font-size: 0.85rem;
+    }
+
+    .tag-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.62rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-right: 8px;
+      border: 1px solid currentColor;
+    }
+    .tag-pill.tag-alimentacion { color: var(--green); }
+    .tag-pill.tag-transporte { color: var(--blue); }
+    .tag-pill.tag-ocio { color: var(--red); }
+    .tag-pill.tag-servicios { color: var(--gold); }
+    .tag-pill.tag-varios { color: var(--gray); }
+
+    /* BILLETERAS */
+    .wallet-card {
+      background: var(--surface-2);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .wallet-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .wallet-title {
+      font-weight: 500;
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .wallet-badge {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 18%, transparent);
+    }
+
+    .sub-asset-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--gray);
+      margin-top: 6px;
+      padding: 6px 0 6px 12px;
+      border-left: 2px solid var(--hairline);
+      align-items: center;
+    }
+
+    /* Scrollbars finos */
+    ::-webkit-scrollbar { width: 9px; height: 9px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--surface-2); border-radius: 999px; border: 2px solid var(--bg-main); }
+    ::-webkit-scrollbar-thumb:hover { background: var(--gray-dim); }
+
+    @media (max-width: 1100px) {
+      .col-span-4,
+      .col-span-8,
+      .col-span-6 {
+        grid-column: span 12;
+      }
+      .app-container { padding: 20px; }
+      .top-bar, .main-nav { padding-left: 18px; padding-right: 18px; }
+    }
+  </style>
 </head>
 
 <body>
 
-  <!-- HEADER -->
-  <div class="header">
-    <h1 class="title">Terminal Financiero</h1>
-    
-    <div class="nav-tabs">
-      <button class="tab-btn active" id="btn-tab-dash" onclick="cambiarVista('dashboard-view')">📊 Consola Central</button>
-      <button class="tab-btn" id="btn-tab-gastos" onclick="cambiarVista('gastos-view')">📉 Módulo de Gastos</button>
-    </div>
-
-    <div class="flex-between" style="gap: 12px;">
-      <div class="quincena-badge">
-        Q: <span id="ui-quincena">0</span>
+  <header class="app-header">
+    <div class="top-bar">
+      <h1 class="title">Terminal Financiero</h1>
+      <div class="top-widgets">
+        <div style="border-right: 1px solid var(--glass-border); padding-right: 15px;"><span id="ui-reloj">00:00</span>
+        </div>
+        <div style="border-right: 1px solid var(--glass-border); padding-right: 15px;">USD: <span id="api-usd"
+            style="color:var(--gold);">Cargando...</span></div>
+        <div>BTC: <span id="api-btc" style="color:var(--gold);">Cargando...</span></div>
+        <button class="btn-settings" id="btn-open-info" title="Estrategia e Información">ℹ️</button>
+        <button class="btn-settings" id="btn-open-settings" title="Configuración">⚙️</button>
       </div>
-      <button id="btn-open-settings" class="btn-settings">⚙️</button>
+    </div>
+    <div class="main-nav">
+      <div class="nav-tabs">
+        <button class="tab-btn active" onclick="cambiarVista('dashboard-view', this)">Panel Central</button>
+        <button class="tab-btn" onclick="cambiarVista('gastos-view', this)">Egresos Variables</button>
+        <button class="tab-btn" onclick="cambiarVista('fijos-view', this)">Obligaciones Fijas</button>
+        <button class="tab-btn" onclick="cambiarVista('boveda-view', this)">Bóveda & Activos</button>
+      </div>
+      <div class="q-status">
+        Q Operativa: <span style="color:var(--gold);" id="ui-quincena">0</span> <span
+          style="opacity:0.5; margin-left:5px; font-weight:normal;">(Mes <span id="ui-mes-display">0.0</span>)</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- MODAL DE INFORMACIÓN -->
+  <div id="info-modal">
+    <div class="modal-content" style="max-width: 500px;">
+      <div class="flex-between" style="margin-bottom: 20px;">
+        <h2 style="color:var(--gold); margin:0;">📚 Estrategia Financiera</h2>
+        <button class="btn-close-settings" id="btn-close-info">❌</button>
+      </div>
+
+      <div class="settings-group">
+        <h3>Flujo de Caja y Distribución</h3>
+        <p style="font-size: 0.8rem; color:var(--gray); line-height: 1.5;">
+          Al presionar <strong>"Liquidar Q"</strong>, el sistema toma el monto ingresado y descuenta automáticamente las provisiones para <strong>Gastos Fijos</strong> (la mitad del costo mensual) y los <strong>Egresos Variables</strong> reportados en esa quincena. El monto restante se denomina <strong>Capital Libre</strong>.
+        </p>
+        <br>
+        <p style="font-size: 0.8rem; color:var(--gray); line-height: 1.5;">
+          Si el Capital Libre es positivo, se distribuye bajo la siguiente estrategia estructural:
+        </p>
+        <ul style="font-size: 0.8rem; color:var(--gray); line-height: 1.6; margin-top:10px; padding-left: 20px;">
+          <li><strong style="color:var(--gold);">Fondo de Emergencia (20%):</strong> Ahorro líquido intocable destinado para imprevistos.</li>
+          <li><strong style="color:var(--gold);">Portafolio de Inversión (80%):</strong> El grueso del capital se invierte en activos.</li>
+        </ul>
+      </div>
+
+      <div class="settings-group">
+        <h3>Estructura del Portafolio (Estrategia 50/30/10/10)</h3>
+        <p style="font-size: 0.8rem; color:var(--gray); line-height: 1.5;">
+          El 80% destinado a inversiones se diversifica automáticamente para mitigar riesgos:
+        </p>
+        <ul style="font-size: 0.8rem; color:var(--gray); line-height: 1.6; margin-top:10px; padding-left: 20px;">
+          <li><strong>Acciones / ETFs (50% de la Inversión):</strong> Base de crecimiento a largo plazo (ej. S&P 500, VOO). Representa el 40% del total libre.</li>
+          <li><strong>Oro (30% de la Inversión):</strong> Refugio de valor contra la inflación y volatilidad extrema. Representa el 24% del total libre.</li>
+          <li><strong>Criptomonedas (10% de la Inversión):</strong> Activos asimétricos de alto riesgo y retorno (BTC, ETH). Representa el 8% del total libre.</li>
+          <li><strong>Dólar / USD (10% de la Inversión):</strong> Liquidez fuerte en moneda extranjera y cobertura cambiaría. Representa el 8% del total libre.</li>
+        </ul>
+      </div>
+
+      <div class="settings-group" style="margin-bottom:0;">
+        <h3>Indicadores y Glosario</h3>
+        <ul style="font-size: 0.8rem; color:var(--gray); line-height: 1.6; margin-top:10px; padding-left: 20px;">
+          <li><strong>Runway Mensual:</strong> Capital objetivo necesario para cubrir tus gastos fijos y presupuesto durante los meses especificados sin requerir ingresos activos.</li>
+          <li><strong>Fuga Total:</strong> Es la suma del dinero quemado en gastos variables y provisiones fijas a lo largo del tiempo.</li>
+          <li><strong>Capital DCA:</strong> Dinero disponible para compras periódicas promedio ("Dollar Cost Averaging") dentro de metas específicas.</li>
+        </ul>
+      </div>
     </div>
   </div>
 
-  <!-- MODAL CONFIGURACIÓN -->
+  <!-- MODAL DE AJUSTES -->
   <div id="settings-modal">
-    <div class="card settings-card">
-      <div class="flex-between settings-header">
-        <h3>Configuración</h3>
-        <button id="btn-close-settings" class="btn-close">&times;</button>
+    <div class="card modal-content">
+      <div class="flex-between"
+        style="padding-bottom: 10px; margin-bottom: 15px; border-bottom: 1px solid var(--glass-border);">
+        <h3 style="margin:0;">Ajustes Globales</h3>
+        <button id="btn-close-settings"
+          style="background:transparent; border:none; color:var(--gray); font-size:1.4rem; cursor:pointer;">&times;</button>
       </div>
 
-      <div class="settings-row">
-        <span>Esquema de Color</span>
-        <select id="select-theme">
-          <option value="dark">Modo Oscuro</option>
-          <option value="light">Modo Claro</option>
-        </select>
-      </div>
+      <h4 style="color: var(--gold); font-size: 0.75rem; margin-bottom: 8px;">Formato Numérico</h4>
+      <div class="settings-row"><span>Separador de miles</span><select id="conf-sep-miles">
+          <option value=".">Punto (1.000)</option>
+          <option value=",">Coma (1,000)</option>
+          <option value=" ">Espacio (1 000)</option>
+          <option value="">Ninguno (1000)</option>
+        </select></div>
+      <div class="settings-row"><span>Separador decimal</span><select id="conf-sep-decimal">
+          <option value=",">Coma (0,00)</option>
+          <option value=".">Punto (0.00)</option>
+        </select></div>
+      <div class="settings-row"><span>Decimales</span><select id="conf-decimales">
+          <option value="0">0</option>
+          <option value="1">1</option>
+          <option value="2">2</option>
+        </select></div>
+      <div class="settings-row"><span>Redondeo</span><select id="conf-redondeo">
+          <option value="true">Sí</option>
+          <option value="false">No</option>
+        </select></div>
 
-      <div class="settings-row">
-        <span>Color de Acento</span>
-        <input type="color" id="input-accent-color" value="#D4AF37">
-      </div>
+      <h4 style="color: var(--gold); font-size: 0.75rem; margin: 15px 0 8px 0;">Moneda y Tiempo</h4>
+      <div class="settings-row"><span>Moneda base</span><input type="text" id="conf-moneda" class="input-meta"
+          value="COP" style="width: 70px; text-align: center;"></div>
+      <div class="settings-row"><span>Mostrar Símbolo</span><select id="conf-mostrar-simbolo">
+          <option value="true">Sí</option>
+          <option value="false">No</option>
+        </select></div>
+      <div class="settings-row"><span>Formato Fecha</span><select id="conf-formato-fecha">
+          <option value="DD/MM/YYYY">DD/MM/YYYY</option>
+          <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+        </select></div>
+      <div class="settings-row"><span>Formato Hora</span><select id="conf-formato-hora">
+          <option value="12h">12 Horas</option>
+          <option value="24h">24 Horas</option>
+        </select></div>
 
-      <div class="settings-row settings-footer">
-        <span>Actualizaciones</span>
-        <button class="btn btn-outline" id="btn-check-updates">Buscar Parches</button>
-      </div>
+      <h4 style="color: var(--gold); font-size: 0.75rem; margin: 15px 0 8px 0;">Sistema</h4>
+      <div class="settings-row"><span>Tema</span><select id="select-theme">
+          <option value="dark">Oscuro</option>
+          <option value="light">Claro</option>
+        </select></div>
+      <div class="settings-row"><span>Color Acento</span><input type="color" id="input-accent-color" value="#D4AF37"
+          style="background:transparent; border:none; height:25px; width:40px; cursor:pointer;"></div>
+      <button class="btn btn-outline" id="btn-sincronizar-ajustes" style="width:100%; margin-top:10px;">Re-Sincronizar
+        APIs</button>
     </div>
   </div>
 
-  <!-- DASHBOARD -->
-  <div id="dashboard-view" class="view-content active">
-    <div class="card col-span-12 header-metrics accent-border">
-      <div>
-        <div class="metric-title">Patrimonio Neto Valuado (Mercado)</div>
-        <div class="metric-value gold" id="ui-capital-total">$0</div>
-      </div>
+  <div class="app-container">
 
-      <div class="input-quincena">
+    <div id="dashboard-view" class="view-content active">
+      <div class="card col-span-12 flex-between"
+        style="flex-direction: row; flex-wrap: wrap; gap: 18px; padding: 30px 32px; background: linear-gradient(135deg, var(--surface) 0%, var(--bg-sec) 100%);">
         <div>
-          <div class="metric-title" style="margin-bottom: 2px;">Flujo de Quincena Bruto</div>
-          <input type="number" id="input-monto" class="input-monto" value="1850000" step="50000">
+          <div class="metric-title tooltip-help"
+            title="Patrimonio total calculado con valuación de mercado global actual.">Patrimonio Neto Global</div>
+          <div class="metric-value gold" id="ui-capital-total" style="font-size: 3.4rem;">0</div>
         </div>
-        <button class="btn" id="btn-procesar">Liquidar Q</button>
+        <div class="flex-between"
+          style="gap: 12px; background: var(--surface-2); padding: 10px 16px; border-radius: 12px; border: 1px solid var(--hairline);">
+          <div>
+            <div class="metric-title" style="margin-bottom: 2px;">Ingreso Bruto de Quincena</div>
+            <input type="text" inputmode="decimal" id="input-monto" class="input-monto"
+              style="width: 140px; padding:6px;">
+          </div>
+          <button class="btn" id="btn-procesar">Liquidar Q</button>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn btn-outline" id="btn-rebalancear" style="padding:8px 12px;">⚖️ Rebalancear</button>
+          <button class="btn btn-outline" id="btn-reiniciar"
+            style="color: var(--red); border-color:color-mix(in srgb, var(--red) 35%, transparent); padding:8px 12px;">Peligro: Formatear
+            BD</button>
+        </div>
       </div>
 
-      <div class="header-actions">
-        <button class="btn btn-outline" id="btn-rebalancear">⚖️ Rebalancear</button>
-        <button class="btn btn-outline" id="btn-reiniciar">Reiniciar</button>
+      <div class="card col-span-8">
+        <div class="metric-title">Crecimiento Inversión vs Fuga Histórica</div>
+        <div style="position: relative; height: 220px; width: 100%; margin-top: 10px;"><canvas
+            id="chart-historico"></canvas></div>
+      </div>
+
+      <div class="col-span-4" style="display: flex; flex-direction: column; gap: 20px;">
+        <div class="card" style="flex: 1; padding: 15px;">
+          <div class="metric-title">Balance Portafolio (Bolsa)</div>
+          <div style="position: relative; height: 90px; width: 100%;"><canvas id="chart-distribucion"></canvas></div>
+          <div style="margin-top: 8px; font-size: 0.65rem; display: grid; grid-template-columns: 1fr 1fr; gap: 4px;">
+            <div><span style="color:#3B82F6">●</span> ETFs: <span id="ui-p-acc">0</span></div>
+            <div><span style="color:var(--gold)">●</span> Oro: <span id="ui-p-oro">0</span></div>
+            <div><span style="color:#EF4444">●</span> Cryp: <span id="ui-p-cry">0</span></div>
+            <div><span style="color:#10B981">●</span> USD: <span id="ui-p-usd">0</span></div>
+          </div>
+        </div>
+        <div class="card" style="flex: 1; padding: 15px; border-color: rgba(239, 68, 68, 0.3);">
+          <div class="metric-title" style="color: var(--red);">Fuga de Capital (Mensual Est.)</div>
+          <div style="position: relative; height: 90px; width: 100%;"><canvas id="chart-mini-gastos"></canvas></div>
+          <div style="margin-top: 8px; font-size: 0.65rem; text-align: center; color: var(--gray);"
+            id="ui-gastos-total">Total Mes: 0</div>
+        </div>
+      </div>
+
+      <div class="card col-span-4">
+        <div class="metric-title" style="color: var(--gold);">🎯 Metas Multidivisa</div>
+        <div style="display: flex; gap: 4px; margin-top: 6px; margin-bottom: 8px; width: 100%;">
+          <input type="text" id="meta-nombre" class="input-meta" placeholder="Nombre"
+            style="flex: 2; padding:6px; font-size:0.75rem;">
+          <input type="text" inputmode="decimal" id="meta-precio" class="input-meta" placeholder="Valor"
+            style="flex: 1.5; padding:6px; font-size:0.75rem;">
+          <select id="meta-divisa" style="flex: 1; padding:6px; font-size:0.7rem;">
+            <option value="COP">COP</option>
+            <option value="USD">USD</option>
+            <option value="EUR">EUR</option>
+          </select>
+          <button class="btn" id="btn-add-meta" style="padding:6px 10px;">+</button>
+        </div>
+        <div id="lista-metas" style="max-height: 140px; overflow-y:auto; padding-right: 5px;"></div>
+      </div>
+
+      <div class="card col-span-4" style="border-color: var(--blue);">
+        <div class="metric-title" style="color: var(--blue);">🧮 Calculadora de Plazos</div>
+        <div id="calc-meta-content"
+          style="font-size: 0.8rem; display: flex; flex-direction: column; gap: 8px; justify-content: center; height: 100%;">
+          <p style="color: var(--gray);">Haz clic sobre una meta para simular retención de caja.</p>
+        </div>
+      </div>
+
+      <div class="card col-span-4">
+        <div class="flex-between" style="margin-bottom: 5px;">
+          <div class="metric-title">Terminal Bursátil</div>
+          <select id="select-mercado" style="font-size:0.7rem; padding:4px; border:none; background:transparent;">
+            <option value="BINANCE:BTCUSDT">BTC/USDT</option>
+            <option value="OANDA:XAUUSD">XAU/USD</option>
+            <option value="AMEX:VOO">S&P 500</option>
+            <option value="FX_IDC:USDCOP">USD/COP</option>
+          </select>
+        </div>
+        <div
+          style="width: 100%; height: 160px; border-radius: 8px; overflow: hidden; border: 1px solid var(--glass-border);">
+          <div id="tradingview_crypto" style="width:100%; height:100%;"></div>
+        </div>
+      </div>
+
+      <div class="card col-span-12"
+        style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; padding: 15px 22px;">
+        <div style="border-right: 1px solid var(--glass-border); padding-right: 15px;">
+          <div class="metric-title">Cajita Emergencias</div>
+          <div style="font-size: 1.1rem; color: var(--blue); font-weight: bold;" id="ui-emergencia">0</div>
+          <div class="metric-title" style="margin-top:8px;">Retención Fija (Q)</div>
+          <div style="font-size: 0.9rem; color: var(--gray);" id="ui-transporte">0</div>
+        </div>
+        <div style="border-right: 1px solid var(--glass-border); padding-right: 15px;">
+          <div class="flex-between">
+            <div class="metric-title">Declaración Renta (DIAN)</div><span
+              style="font-size:0.65rem; color:var(--gray)">Tope: 65M</span>
+          </div>
+          <div class="dian-bar-bg">
+            <div class="dian-bar-fill" id="ui-dian-bar"></div>
+          </div>
+          <div id="ui-dian-actual" style="font-size: 0.75rem; margin-top: 4px; text-align: right;">0</div>
+        </div>
+        <div>
+          <div class="metric-title" style="color: var(--gold-light);">Flujo Quincenal Operativo</div>
+          <div id="panel-instrucciones" style="font-size: 0.75rem; color: var(--gray); line-height: 1.4;"></div>
+        </div>
       </div>
     </div>
 
-    <div class="card col-span-8">
-      <div class="metric-title">Curva de Depósitos Totales</div>
-      <div class="chart-container"><canvas id="chart-historico"></canvas></div>
-    </div>
-
-    <div class="card col-span-4">
-      <div class="metric-title">Balance de Portafolio</div>
-      <div class="chart-container small"><canvas id="chart-distribucion"></canvas></div>
-      <div class="portfolio-legend">
-        <div><span class="dot blue"></span> ETFs: <span id="ui-p-acc">$0</span></div>
-        <div><span class="dot gold"></span> Oro: <span id="ui-p-oro">$0</span></div>
-        <div><span class="dot red"></span> Crypto: <span id="ui-p-cry">$0</span></div>
-        <div><span class="dot green"></span> USD: <span id="ui-p-usd">$0</span></div>
+    <div id="gastos-view" class="view-content">
+      <div class="card col-span-4" style="border-color: var(--red);">
+        <div class="metric-title">📝 Reportar Egreso Variable</div>
+        <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 15px;">
+          <div><select id="gasto-tag" style="width:100%;">
+              <option value="Alimentación">🍔 Alimentación</option>
+              <option value="Transporte">🚕 Transporte Extra</option>
+              <option value="Ocio">🎮 Ocio / Salidas</option>
+              <option value="Servicios">⚡ Servicios / Subs</option>
+              <option value="Varios">🛒 Varios</option>
+            </select></div>
+          <div><input type="text" id="gasto-nombre" class="input-meta" placeholder="Detalle (Ej. Hamburguesa)"
+              style="width:100%;"></div>
+          <div><input type="text" inputmode="decimal" id="gasto-monto" class="input-meta" placeholder="Costo en COP"
+              style="width:100%;"></div>
+          <button class="btn" id="btn-add-gasto" style="background: var(--red); color: white;">Registrar
+            Consumo</button>
+        </div>
+        <div style="margin-top: 20px; border-top: 1px dashed var(--glass-border); padding-top: 15px;">
+          <div class="metric-title">Historial de Quincena</div>
+          <div id="lista-gastos" style="max-height: 180px; overflow-y:auto; padding-right:5px;"></div>
+        </div>
+      </div>
+      <div class="card col-span-8">
+        <div class="metric-title">Fuga de Capital por Categoría</div>
+        <div style="position: relative; height: 420px; width: 100%;"><canvas id="chart-gastos"></canvas></div>
+      </div>
+      <div class="card col-span-12">
+        <div class="metric-title">Topes Presupuestales y Semáforo de Control</div>
+        <div id="lista-presupuestos"
+          style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 15px; margin-top: 10px;"></div>
       </div>
     </div>
 
-    <div class="card col-span-4">
-      <div class="metric-title gold">🎯 Selector de Objetivos</div>
-      <div class="meta-inputs">
-        <input type="text" id="meta-nombre" class="input-meta" placeholder="Meta">
-        <input type="number" id="meta-precio" class="input-meta" placeholder="Valor">
-        <button class="btn" id="btn-add-meta">+</button>
+    <div id="fijos-view" class="view-content">
+      <div class="card col-span-4" style="border-color: var(--blue);">
+        <div class="metric-title">📅 Alta de Obligación Mensual</div>
+        <p style="font-size:0.75rem; color:var(--gray); margin-bottom:10px;">El sistema dividirá este costo en 2 y
+          retendrá esa fracción cada quincena.</p>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <div><input type="text" id="fijo-nombre" class="input-meta" placeholder="Ej. Arriendo, Transporte Uninorte"
+              style="width:100%;"></div>
+          <div><input type="text" inputmode="decimal" id="fijo-monto" class="input-meta"
+              placeholder="Costo Total al Mes" style="width:100%;"></div>
+          <button class="btn" id="btn-add-fijo" style="background: var(--blue); color: white;">Vincular
+            Contrato</button>
+        </div>
       </div>
-      <div id="lista-metas"></div>
-    </div>
-
-    <div class="card col-span-4 blue-border">
-      <div class="metric-title blue">🧮 Simulador de Escenario</div>
-      <div id="calc-meta-content">
-        <p style="color: var(--gray);">Haz clic sobre una meta para calcular opciones de ahorro.</p>
-      </div>
-    </div>
-
-    <div class="card col-span-4">
-      <div class="flex-between">
-        <div class="metric-title">Visualizador de Mercado</div>
-        <select id="select-mercado">
-          <option value="BINANCE:BTCUSDT">Bitcoin (BTC)</option>
-          <option value="OANDA:XAUUSD">Oro (XAU/USD)</option>
-          <option value="AMEX:VOO">S&P 500 (VOO)</option>
-          <option value="FX_IDC:USDCOP">Dólar (USD/COP)</option>
-        </select>
-      </div>
-      <div id="tradingview_crypto"></div>
-      <button class="btn btn-outline btn-small" id="btn-sincronizar">Simular Volatilidad</button>
-    </div>
-
-    <div class="card col-span-12 bottom-panels">
-      <div class="panel">
-        <div class="metric-title">Fondo Emergencias</div>
-        <div class="big-number blue" id="ui-emergencia">$0</div>
-        <div class="metric-title">Carga Logística Uninorte</div>
-        <div id="ui-transporte">$0</div>
-      </div>
-
-      <div class="panel">
+      <div class="card col-span-8">
         <div class="flex-between">
-          <div class="metric-title">Umbral Fiscal DIAN</div>
-          <span class="small">Tope: $65M</span>
+          <div class="metric-title">Nómina de Obligaciones Vivas</div>
+          <div style="font-size: 0.85rem; color: var(--gray);">Carga Total Mes: <span id="ui-fijos-suma-mensual"
+              style="color: var(--white); font-weight: bold;">0</span></div>
         </div>
-        <div class="dian-bar-bg"><div class="dian-bar-fill" id="ui-dian-bar"></div></div>
-        <div id="ui-dian-actual" class="text-right">$0</div>
-      </div>
-
-      <div class="panel">
-        <div class="metric-title gold-light">Flujo Quincenal de Caja Libre</div>
-        <div id="panel-instrucciones"></div>
+        <div id="lista-fijos"
+          style="margin-top: 15px; display: flex; flex-direction: column; gap: 10px; overflow-y:auto; max-height:400px; padding-right:5px;">
+        </div>
       </div>
     </div>
+
+    <div id="boveda-view" class="view-content">
+      <div class="col-span-8" style="display: flex; flex-direction: column; gap: 15px;">
+
+        <div class="wallet-card" style="border-color: rgba(139, 92, 246, 0.3);">
+          <div class="wallet-header">
+            <div class="wallet-title">
+              <div class="wallet-badge" style="background: var(--nu);"></div> Nu Bank (Ahorro Local)
+            </div>
+            <div style="font-weight: bold; font-size: 1.2rem; color: var(--white);" id="bov-nu-total">0</div>
+          </div>
+          <div class="sub-asset-row"><span>Cajita Resguardo (Fondo Emergencias)</span><span
+              id="bov-nu-emergencia">0</span></div>
+        </div>
+
+        <div class="wallet-card" style="border-color: rgba(0, 211, 105, 0.3);">
+          <div class="wallet-header">
+            <div class="wallet-title">
+              <div class="wallet-badge" style="background: var(--lemon);"></div> Lemon Cash (Ecosistema Crypto)
+            </div>
+            <div style="font-weight: bold; font-size: 1.2rem; color: var(--white);" id="bov-lemon-total">0</div>
+          </div>
+          <div style="font-size: 0.75rem; color: var(--gray); margin-bottom: 10px;">Desglose interno de portfolio:</div>
+          <div id="lista-crypto" style="display: flex; flex-direction: column; gap: 8px;"></div>
+          <div style="display:flex; gap:10px; margin-top:15px; align-items:center;">
+            <input type="text" id="add-crypto-name" class="input-meta" placeholder="Símbolo (Ej. BTC)"
+              style="padding:8px; font-size:0.75rem; flex:1;">
+            <input type="text" inputmode="decimal" id="add-crypto-pct" class="input-meta" placeholder="%"
+              style="padding:8px; font-size:0.75rem; width:60px;">
+            <button class="btn" id="btn-add-crypto"
+              style="padding:8px 12px; background:var(--lemon); color:#000;">Asignar</button>
+          </div>
+        </div>
+
+        <div class="wallet-card" style="border-color: rgba(99, 102, 241, 0.3);">
+          <div class="wallet-header">
+            <div class="wallet-title">
+              <div class="wallet-badge" style="background: var(--arq);"></div> ARQ (Bolsa de Valores)
+            </div>
+            <div style="font-weight: bold; font-size: 1.2rem; color: var(--white);" id="bov-arq-total">0</div>
+          </div>
+          <div style="font-size: 0.75rem; color: var(--gray); margin-bottom: 10px;">Desglose interno de acciones:</div>
+          <div class="sub-asset-row" style="border-left-color: var(--green);"><span>USD Estables (Poder de Compra
+              Liquido)</span><span id="bov-arq-usd">0</span></div>
+          <div id="lista-acciones" style="display: flex; flex-direction: column; gap: 8px; margin-top: 8px;"></div>
+          <div style="display:flex; gap:10px; margin-top:15px; align-items:center;">
+            <input type="text" id="add-stock-name" class="input-meta" placeholder="Ticker (Ej. VOO)"
+              style="padding:8px; font-size:0.75rem; flex:1;">
+            <input type="text" inputmode="decimal" id="add-stock-pct" class="input-meta" placeholder="%"
+              style="padding:8px; font-size:0.75rem; width:60px;">
+            <button class="btn" id="btn-add-stock"
+              style="padding:8px 12px; background:var(--arq); color:#fff;">Asignar</button>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="col-span-4" style="display: flex; flex-direction: column; gap: 15px;">
+        <div class="card" style="border-color: var(--gold); padding: 20px;">
+          <div class="metric-title" style="color: var(--gold);">Radar de Autonomía (Runway)</div>
+          <p style="font-size:0.75rem; color:var(--gray); margin-bottom:15px; line-height:1.4;">Calcula tu colchón ideal
+            basado en tus obligaciones mensuales vigentes.</p>
+
+          <div
+            style="background: rgba(0,0,0,0.2); padding: 12px; border-radius: 8px; border: 1px solid var(--glass-border); margin-bottom: 15px;">
+            <label class="metric-title" style="font-size:0.65rem;">Costo de Vida Mensual</label>
+            <div id="runway-costo-mes" style="font-weight:bold; font-size:1.2rem; color:var(--red);">0</div>
+          </div>
+
+          <label class="metric-title" style="font-size:0.65rem;">Meses de Cobertura Deseados</label>
+          <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 15px;">
+            <input type="range" id="runway-meses" min="1" max="24" value="6" style="flex:1; accent-color:var(--gold);">
+            <span id="runway-meses-label" style="font-weight:bold; color:var(--gold); font-size:1.2rem;">6</span>
+          </div>
+
+          <div style="border-top: 1px dashed var(--glass-border); padding-top: 15px;">
+            <div class="flex-between" style="margin-bottom: 5px;"><span
+                style="font-size:0.8rem; color:var(--gray);">Capital Objetivo:</span><strong id="runway-objetivo"
+                style="color:var(--white);">0</strong></div>
+            <div class="flex-between" style="margin-bottom: 10px;"><span
+                style="font-size:0.8rem; color:var(--gray);">Patrimonio Actual:</span><strong id="runway-actual"
+                style="color:var(--blue);">0</strong></div>
+            <div class="dian-bar-bg" style="height: 6px; margin-bottom: 5px;">
+              <div id="runway-bar" class="dian-bar-fill" style="background: var(--gold); width: 0%;"></div>
+            </div>
+            <div id="runway-mensaje" style="font-size: 0.75rem; text-align: center; color: var(--gray);"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
   </div>
 
-  <!-- GASTOS VIEW -->
-  <div id="gastos-view" class="view-content">
-    <div class="card col-span-4 red-border">
-      <div class="metric-title red bold">📝 Registro de Egresos Variables</div>
-      
-      <div class="gasto-form">
-        <div>
-          <label class="small-label">Etiqueta o Categoría</label>
-          <input type="text" id="gasto-tag" class="input-meta" placeholder="ej: Comida, Ropa">
+  <script>
+    // ==========================================
+    // REEMPLAZO DE DIÁLOGOS NATIVOS POR HTML (Solución definitiva al bug de Electron)
+    // ==========================================
+    const overlayHtml = `
+      <div id="custom-dialog-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:10000; justify-content:center; align-items:center; backdrop-filter:blur(5px);">
+        <div style="background:var(--bg-sec); padding:25px; border-radius:12px; border:1px solid var(--gold); min-width:320px; max-width:450px; text-align:center; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+          <p id="custom-dialog-msg" style="color:var(--white); margin-bottom:20px; font-size:0.95rem; line-height:1.5;"></p>
+          <input type="text" id="custom-dialog-input" style="display:none; width:100%; padding:10px; margin-bottom:20px; background:var(--bg-main); border:1px solid var(--glass-border); color:var(--white); border-radius:6px; outline:none;" autocomplete="off">
+          <div style="display:flex; justify-content:center; gap:10px;">
+            <button id="custom-dialog-cancel" class="btn btn-outline" style="display:none; background:var(--bg-main); border:1px solid var(--glass-border);">Cancelar</button>
+            <button id="custom-dialog-ok" class="btn">Aceptar</button>
+          </div>
         </div>
-        <div>
-          <label class="small-label">Monto del Egreso</label>
-          <input type="number" id="gasto-monto" class="input-meta" placeholder="Valor en COP">
+      </div>
+    `;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.body.insertAdjacentHTML('beforeend', overlayHtml);
+    });
+
+    window.customAlert = function(msg) {
+      return new Promise(resolve => {
+        const overlay = document.getElementById('custom-dialog-overlay');
+        document.getElementById('custom-dialog-msg').innerText = msg;
+        document.getElementById('custom-dialog-input').style.display = 'none';
+        document.getElementById('custom-dialog-cancel').style.display = 'none';
+        overlay.style.display = 'flex';
+        document.getElementById('custom-dialog-ok').onclick = () => { overlay.style.display = 'none'; resolve(); };
+      });
+    };
+
+    window.customConfirm = function(msg) {
+      return new Promise(resolve => {
+        const overlay = document.getElementById('custom-dialog-overlay');
+        document.getElementById('custom-dialog-msg').innerText = msg;
+        document.getElementById('custom-dialog-input').style.display = 'none';
+        document.getElementById('custom-dialog-cancel').style.display = 'block';
+        overlay.style.display = 'flex';
+        document.getElementById('custom-dialog-ok').onclick = () => { overlay.style.display = 'none'; resolve(true); };
+        document.getElementById('custom-dialog-cancel').onclick = () => { overlay.style.display = 'none'; resolve(false); };
+      });
+    };
+
+    window.customPrompt = function(msg, defaultVal = '') {
+      return new Promise(resolve => {
+        const overlay = document.getElementById('custom-dialog-overlay');
+        const inp = document.getElementById('custom-dialog-input');
+        document.getElementById('custom-dialog-msg').innerText = msg;
+        inp.value = defaultVal;
+        inp.style.display = 'block';
+        document.getElementById('custom-dialog-cancel').style.display = 'block';
+        overlay.style.display = 'flex';
+        setTimeout(() => inp.focus(), 50);
+        document.getElementById('custom-dialog-ok').onclick = () => { overlay.style.display = 'none'; resolve(inp.value); };
+        document.getElementById('custom-dialog-cancel').onclick = () => { overlay.style.display = 'none'; resolve(null); };
+      });
+    };
+
+    // ==========================================
+    // ESTADO, SANIDAD Y ARQUITECTURA PROTEGIDA
+    // ==========================================
+    const estadoInicial = {
+      quincenaActual: 0, ingresosAcumulados: 0, transporteAcumulado: 0, fondoEmergencia: 0,
+      inversiones: { acciones: 0, oro: 0, crypto: 0, usd: 0 },
+      historialPatrimonio: [0], historialGastosFuga: [0],
+      metas: [], gastosQuincena: [], metaSeleccionadaId: null,
+      gastosFijos: [
+        { id: 1, nombre: 'Base Logística Hogar', monto: 1583956 },
+        { id: 2, nombre: 'Logística Uninorte', monto: 308956 }
+      ],
+      presupuestos: { "Alimentación": 400000, "Transporte": 100000, "Ocio": 250000, "Servicios": 150000, "Varios": 100000 },
+      billeteras: {
+        cryptoData: [{ id: 1, nombre: 'BTC', pct: 60 }, { id: 2, nombre: 'ETH', pct: 40 }],
+        accionesData: [{ id: 1, nombre: 'VOO', pct: 80 }, { id: 2, nombre: 'AAPL', pct: 20 }]
+      },
+      tasasCambio: { USD: 4000, EUR: 4300, BTC: 60000 },
+      ajustes: {
+        colorAcento: '#D4AF37', tema: 'dark', volatilidadDesfase: 1.0,
+        formato: { separadorMiles: '.', separadorDecimal: ',', decimales: 0, redondeo: true, moneda: 'COP', mostrarSimbolo: true, posicionSimbolo: 'izq', formatoFecha: 'DD/MM/YYYY', formatoHora: '12h' }
+      }
+    };
+
+    let estado = JSON.parse(JSON.stringify(estadoInicial));
+    let charts = {};
+
+    const colorCategorias = {
+      "Alimentación": { bg: "rgba(16, 185, 129, 0.7)", border: "#10B981", class: "tag-alimentacion" },
+      "Transporte": { bg: "rgba(59, 130, 246, 0.7)", border: "#3B82F6", class: "tag-transporte" },
+      "Ocio": { bg: "rgba(239, 68, 68, 0.7)", border: "#EF4444", class: "tag-ocio" },
+      "Servicios": { bg: "rgba(212, 175, 55, 0.7)", border: "#D4AF37", class: "tag-servicios" },
+      "Varios": { bg: "rgba(148, 163, 184, 0.7)", border: "#94A3B8", class: "tag-varios" }
+    };
+
+    function sanearBaseDeDatos() {
+      try {
+        const s = n => (typeof n === 'number' && !isNaN(n)) ? n : 0;
+        estado.quincenaActual = s(estado.quincenaActual);
+        estado.ingresosAcumulados = s(estado.ingresosAcumulados);
+        estado.fondoEmergencia = s(estado.fondoEmergencia);
+        estado.inversiones.acciones = s(estado.inversiones.acciones);
+        estado.inversiones.oro = s(estado.inversiones.oro);
+        estado.inversiones.crypto = s(estado.inversiones.crypto);
+        estado.inversiones.usd = s(estado.inversiones.usd);
+        if (Array.isArray(estado.historialPatrimonio)) estado.historialPatrimonio = estado.historialPatrimonio.map(s);
+        if (Array.isArray(estado.historialGastosFuga)) estado.historialGastosFuga = estado.historialGastosFuga.map(s);
+        if (estado.gastosFijos) estado.gastosFijos.forEach(f => f.monto = s(f.monto));
+        if (estado.gastosQuincena) estado.gastosQuincena.forEach(g => g.monto = s(g.monto));
+        if (estado.metas) estado.metas.forEach(m => m.precio = s(m.precio));
+        if (!estado.billeteras) estado.billeteras = JSON.parse(JSON.stringify(estadoInicial.billeteras));
+        if (!estado.presupuestos) estado.presupuestos = JSON.parse(JSON.stringify(estadoInicial.presupuestos));
+      } catch (e) { console.error("Error saneando BD:", e); }
+    }
+
+    function formatearMoneda(valor) {
+      try {
+        if (isNaN(valor) || valor === null || valor === undefined) valor = 0;
+        const conf = (estado.ajustes && estado.ajustes.formato) ? estado.ajustes.formato : estadoInicial.ajustes.formato;
+        let num = Math.abs(valor);
+        if (conf.redondeo === true || conf.redondeo === 'true') num = Math.round(num);
+        let partes = num.toFixed(conf.decimales).split('.');
+        let entero = partes[0];
+        let decimal = partes[1];
+
+        if (conf.separadorMiles) entero = entero.replace(/\B(?=(\d{3})+(?!\d))/g, conf.separadorMiles);
+        let resultadoStr = (conf.decimales > 0 && decimal) ? `${entero}${conf.separadorDecimal}${decimal}` : entero;
+        if (valor < 0) resultadoStr = '-' + resultadoStr;
+
+        if (conf.mostrarSimbolo === true || conf.mostrarSimbolo === 'true') {
+          let simbolo = '$';
+          if (conf.moneda === 'EUR') simbolo = '€';
+          else if (conf.moneda !== 'COP' && conf.moneda !== 'USD') simbolo = conf.moneda;
+          resultadoStr = conf.posicionSimbolo === 'izq' ? `${simbolo} ${resultadoStr}` : `${resultadoStr} ${simbolo}`;
+        }
+        return resultadoStr;
+      } catch (e) { return valor; }
+    }
+
+    // MÁSCARA BLINDADA (No congela cajas bajo ninguna circunstancia)
+    function mascaraMonedaEnVivo(e) {
+      try {
+        const input = e.target || e;
+        if (!input || typeof input.value === 'undefined') return;
+
+        const conf = (estado.ajustes && estado.ajustes.formato) ? estado.ajustes.formato : estadoInicial.ajustes.formato;
+        const sepDec = (conf.separadorDecimal === '.') ? '\\.' : ',';
+        const regexLimpieza = new RegExp(`[^0-9${sepDec}]`, 'g');
+
+        let cursor = null;
+        try { cursor = input.selectionStart; } catch (err) { }
+        let oldLen = input.value.length;
+
+        let valLimpio = input.value.replace(regexLimpieza, '');
+        if (valLimpio === '') { input.value = ''; return; }
+
+        let partes = valLimpio.split(conf.separadorDecimal);
+        let entero = partes[0];
+
+        if (entero !== '') {
+          entero = parseInt(entero, 10).toString();
+          if (entero === 'NaN') entero = '0';
+          if (conf.separadorMiles) {
+            entero = entero.replace(/\B(?=(\d{3})+(?!\d))/g, conf.separadorMiles);
+          }
+        }
+
+        let nuevoVal = entero;
+        if (partes.length > 1) {
+          let decimalesLimitados = partes[1].substring(0, conf.decimales > 0 ? conf.decimales : 0);
+          if (conf.decimales > 0) nuevoVal += conf.separadorDecimal + decimalesLimitados;
+        } else if (input.value.endsWith(conf.separadorDecimal) && conf.decimales > 0) {
+          nuevoVal += conf.separadorDecimal;
+        }
+
+        input.value = nuevoVal;
+
+        if (cursor !== null) {
+          try {
+            let ajuste = nuevoVal.length - oldLen;
+            let nuevoCursor = Math.max(0, cursor + ajuste);
+            input.setSelectionRange(nuevoCursor, nuevoCursor);
+          } catch (err) { }
+        }
+      } catch (fatalError) { console.error("Máscara abortada:", fatalError); }
+    }
+
+    function obtenerValorNumerico(str) {
+      try {
+        if (!str) return 0;
+        const conf = (estado.ajustes && estado.ajustes.formato) ? estado.ajustes.formato : estadoInicial.ajustes.formato;
+        let val = str.toString();
+        if (conf.separadorMiles) val = val.split(conf.separadorMiles).join('');
+        if (conf.separadorDecimal) val = val.split(conf.separadorDecimal).join('.');
+        let num = parseFloat(val);
+        return isNaN(num) ? 0 : num;
+      } catch (e) { return 0; }
+    }
+
+    // --- ENLACE CENTRALIZADO DE EVENTOS ---
+    function enlazarEventos() {
+      const bindInput = id => { const el = document.getElementById(id); if (el) el.addEventListener('input', mascaraMonedaEnVivo); };
+      ['input-monto', 'meta-precio', 'gasto-monto', 'fijo-monto', 'add-crypto-pct', 'add-stock-pct'].forEach(bindInput);
+
+      const bindClick = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('click', fn); };
+      bindClick('btn-procesar', procesarQuincena);
+      bindClick('btn-rebalancear', rebalancearPortafolio);
+      bindClick('btn-reiniciar', reiniciarSistema);
+      bindClick('btn-add-gasto', agregarGasto);
+      bindClick('btn-add-fijo', agregarFijo);
+      bindClick('btn-add-meta', agregarMeta);
+      bindClick('btn-add-crypto', () => agregarSubActivo('crypto'));
+      bindClick('btn-add-stock', () => agregarSubActivo('acciones'));
+      bindClick('btn-open-settings', () => document.getElementById('settings-modal').classList.add('active'));
+      bindClick('btn-close-settings', () => document.getElementById('settings-modal').classList.remove('active'));
+      bindClick('btn-open-info', () => document.getElementById('info-modal').classList.add('active'));
+      bindClick('btn-close-info', () => document.getElementById('info-modal').classList.remove('active'));
+      bindClick('btn-sincronizar', () => ejecutarSincronizacionAPI(false));
+      bindClick('btn-sincronizar-ajustes', () => ejecutarSincronizacionAPI(false));
+
+      const inputsFormato = ['conf-sep-miles', 'conf-sep-decimal', 'conf-decimales', 'conf-redondeo', 'conf-moneda', 'conf-mostrar-simbolo', 'conf-posicion-simbolo', 'conf-formato-fecha', 'conf-formato-hora'];
+      inputsFormato.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('change', async (e) => {
+          const val = e.target.value; const key = id.replace('conf-', '');
+          if (key === 'sep-miles') estado.ajustes.formato.separadorMiles = val;
+          if (key === 'sep-decimal') estado.ajustes.formato.separadorDecimal = val;
+          if (key === 'decimales') estado.ajustes.formato.decimales = parseInt(val);
+          if (key === 'redondeo') estado.ajustes.formato.redondeo = (val === 'true');
+          if (key === 'moneda') estado.ajustes.formato.moneda = val.toUpperCase();
+          if (key === 'mostrar-simbolo') estado.ajustes.formato.mostrarSimbolo = (val === 'true');
+          if (key === 'posicion-simbolo') estado.ajustes.formato.posicionSimbolo = val;
+          if (key === 'formato-fecha') estado.ajustes.formato.formatoFecha = val;
+          if (key === 'formato-hora') estado.ajustes.formato.formatoHora = val;
+          document.querySelectorAll('input[inputmode="decimal"]').forEach(inp => mascaraMonedaEnVivo({ target: inp }));
+          actualizarUI(); actualizarReloj();
+          if (window.sistemaFinanciero) await window.sistemaFinanciero.guardar(estado);
+        });
+      });
+
+      const themeEl = document.getElementById('select-theme');
+      if (themeEl) themeEl.addEventListener('change', async (e) => {
+        estado.ajustes.tema = e.target.value; aplicarTema();
+        Object.keys(charts).forEach(key => { if (charts[key]) charts[key].destroy(); });
+        inicializarGraficosJS(); actualizarUI();
+        if (window.sistemaFinanciero) await window.sistemaFinanciero.guardar(estado);
+      });
+
+      const colorEl = document.getElementById('input-accent-color');
+      if (colorEl) {
+        colorEl.addEventListener('input', (e) => {
+          estado.ajustes.colorAcento = e.target.value; document.documentElement.style.setProperty('--gold', e.target.value);
+          if (charts.historico) { charts.historico.data.datasets[0].borderColor = e.target.value; charts.historico.update(); }
+          if (charts.distribucion) { charts.distribucion.data.datasets[0].backgroundColor[1] = e.target.value; charts.distribucion.update(); }
+        });
+        colorEl.addEventListener('change', async () => { if (window.sistemaFinanciero) await window.sistemaFinanciero.guardar(estado); });
+      }
+
+      const selectMercado = document.getElementById('select-mercado');
+      if (selectMercado) selectMercado.addEventListener('change', (e) => inicializarGraficoTV(e.target.value));
+    }
+
+    // --- NAVEGACIÓN ---
+    window.cambiarVista = function (vistaId, btnElement) {
+      document.querySelectorAll('.view-content').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+
+      const target = document.getElementById(vistaId);
+      if (target) target.classList.add('active');
+      if (btnElement) btnElement.classList.add('active');
+
+      setTimeout(() => {
+        try {
+          if (vistaId === 'dashboard-view') {
+            const m = document.getElementById('select-mercado');
+            if (m) inicializarGraficoTV(m.value);
+            if (charts.historico) charts.historico.resize();
+            if (charts.distribucion) charts.distribucion.resize();
+            if (charts.miniGastos) charts.miniGastos.resize();
+          } else if (vistaId === 'gastos-view' && charts.gastos) {
+            charts.gastos.resize();
+          }
+        } catch (e) { }
+      }, 50);
+    };
+
+    // --- INICIALIZACIÓN PRINCIPAL ---
+    window.addEventListener('DOMContentLoaded', async () => {
+      try {
+        if (window.sistemaFinanciero) {
+          const guardado = await window.sistemaFinanciero.cargar();
+          if (guardado) {
+            const d = typeof guardado === 'string' ? JSON.parse(guardado) : guardado;
+            // Deep Merge Real para no romper JS
+            estado = Object.assign({}, estadoInicial, d);
+            estado.ajustes = Object.assign({}, estadoInicial.ajustes, d.ajustes || {});
+            estado.ajustes.formato = Object.assign({}, estadoInicial.ajustes.formato, d.ajustes?.formato || {});
+            estado.billeteras = Object.assign({}, estadoInicial.billeteras, d.billeteras || {});
+            estado.presupuestos = Object.assign({}, estadoInicial.presupuestos, d.presupuestos || {});
+          }
+        }
+      } catch (e) { console.error("Error BD:", e); }
+
+      sanearBaseDeDatos();
+      enlazarEventos();
+      cargarAjustesUI();
+      aplicarTema();
+      inicializarGraficosJS();
+
+      document.querySelectorAll('input[inputmode="decimal"]').forEach(inp => { if (inp.value !== '') mascaraMonedaEnVivo({ target: inp }); });
+
+      actualizarUI();
+      actualizarReloj();
+      ejecutarSincronizacionAPI(true);
+    });
+
+    function cargarAjustesUI() {
+      try {
+        const f = estado.ajustes.formato;
+        const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+        setVal('conf-sep-miles', f.separadorMiles);
+        setVal('conf-sep-decimal', f.separadorDecimal);
+        setVal('conf-decimales', f.decimales.toString());
+        setVal('conf-redondeo', f.redondeo.toString());
+        setVal('conf-moneda', f.moneda);
+        setVal('conf-mostrar-simbolo', f.mostrarSimbolo.toString());
+        setVal('conf-posicion-simbolo', f.posicionSimbolo);
+        setVal('conf-formato-fecha', f.formatoFecha);
+        setVal('conf-formato-hora', f.formatoHora);
+        setVal('select-theme', estado.ajustes.tema);
+        setVal('input-accent-color', estado.ajustes.colorAcento);
+      } catch (e) { }
+    }
+
+    function aplicarTema() {
+      try {
+        const tema = estado.ajustes.tema;
+        if (tema === 'light') document.body.classList.add('light-mode');
+        else document.body.classList.remove('light-mode');
+        document.documentElement.style.setProperty('--gold', estado.ajustes.colorAcento);
+        const m = document.getElementById('select-mercado');
+        if (m) inicializarGraficoTV(m.value);
+      } catch (e) { }
+    }
+
+    // --- LÓGICA DE NEGOCIO SEGURA ---
+    async function reiniciarSistema() {
+      if (!(await customConfirm("¿Formatear y volver a cero? Perderás todo el historial permanentemente."))) return;
+      try {
+        estado = JSON.parse(JSON.stringify(estadoInicial));
+        document.querySelectorAll('input').forEach(input => {
+          if (input.type === 'text' || input.type === 'number') input.value = '';
+        });
+        cargarAjustesUI();
+        actualizarUI();
+        if (window.sistemaFinanciero) await window.sistemaFinanciero.guardar(estado);
+      } catch (e) { console.error(e); }
+    }
+
+    async function procesarQuincena() {
+      try {
+        const elMonto = document.getElementById('input-monto');
+        const montoInput = obtenerValorNumerico(elMonto ? elMonto.value : '');
+        if (montoInput <= 0) return await customAlert("Asigna un monto de ingreso válido.");
+
+        estado.quincenaActual += 1;
+        estado.ingresosAcumulados += montoInput;
+
+        const totalGastosVariables = estado.gastosQuincena.reduce((acc, curr) => acc + curr.monto, 0);
+        const totalFijosMensual = estado.gastosFijos.reduce((acc, curr) => acc + curr.monto, 0);
+        const provisionFijaQuincenal = totalFijosMensual / 2;
+
+        if (estado.quincenaActual > 2) {
+          const capitalLibre = montoInput - provisionFijaQuincenal - totalGastosVariables;
+          if (capitalLibre > 0) {
+            estado.fondoEmergencia += capitalLibre * 0.20;
+            const inv = capitalLibre * 0.80;
+            estado.inversiones.acciones += inv * 0.50;
+            estado.inversiones.oro += inv * 0.30;
+            estado.inversiones.crypto += inv * 0.10;
+            estado.inversiones.usd += inv * 0.10;
+          }
+        }
+
+        const totalAportado = estado.inversiones.acciones + estado.inversiones.oro + estado.inversiones.crypto + estado.inversiones.usd;
+        estado.historialPatrimonio.push(totalAportado);
+
+        const acumuladoFugaAnterior = estado.historialGastosFuga[estado.historialGastosFuga.length - 1] || 0;
+        estado.historialGastosFuga.push(acumuladoFugaAnterior + totalGastosVariables + provisionFijaQuincenal);
+
+        estado.gastosQuincena = [];
+        // No limpiamos elMonto.value para mantener el último salario
+
+        actualizarUI();
+        if (window.sistemaFinanciero) await window.sistemaFinanciero.guardar(estado);
+      } catch (e) { console.error("Error liquidando:", e); }
+    }
+
+    async function rebalancearPortafolio() {
+      const total = estado.inversiones.acciones + estado.inversiones.oro + estado.inversiones.crypto + estado.inversiones.usd;
+      if (total <= 0 || !(await customConfirm("¿Forzar rebalanceo distributivo?"))) return;
+      estado.inversiones.acciones = total * 0.50; estado.inversiones.oro = total * 0.30; estado.inversiones.crypto = total * 0.10; estado.inversiones.usd = total * 0.10;
+      estado.ajustes.volatilidadDesfase = 1.0;
+      actualizarUI();
+      if (window.sistemaFinanciero) await window.sistemaFinanciero.guardar(estado);
+    }
+
+    async function agregarGasto() {
+      const elTag = document.getElementById('gasto-tag'); const elNombre = document.getElementById('gasto-nombre'); const elMonto = document.getElementById('gasto-monto');
+      const tag = elTag ? elTag.value : 'Varios'; const detalle = elNombre.value.trim() || tag; const monto = obtenerValorNumerico(elMonto.value);
+      if (monto <= 0) return await customAlert("Ingresa un monto de gasto válido.");
+      estado.gastosQuincena.push({ id: Date.now(), tag, detalle, monto });
+      if (elNombre) elNombre.value = ''; if (elMonto) elMonto.value = '';
+      actualizarUI();
+      if (window.sistemaFinanciero) await window.sistemaFinanciero.guardar(estado);
+    }
+
+    window.eliminarGasto = function (id) { estado.gastosQuincena = estado.gastosQuincena.filter(g => g.id !== id); actualizarUI(); setTimeout(async () => { if (window.sistemaFinanciero) await window.sistemaFinanciero.guardar(estado); }, 10); };
+
+    async function agregarFijo() {
+      const elNombre = document.getElementById('fijo-nombre'); const elMonto = document.getElementById('fijo-monto');
+      const nombre = elNombre.value.trim(); const montoMensual = obtenerValorNumerico(elMonto.value);
+      if (!nombre || montoMensual <= 0) return await customAlert("Asigna un nombre y valor mensual válido.");
+      estado.gastosFijos.push({ id: Date.now(), nombre, monto: montoMensual });
+      if (elNombre) elNombre.value = ''; if (elMonto) elMonto.value = '';
+      actualizarUI();
+      if (window.sistemaFinanciero) await window.sistemaFinanciero.guardar(estado);
+    }
+
+    window.eliminarFijo = function (id) { estado.gastosFijos = estado.gastosFijos.filter(f => f.id !== id); actualizarUI(); setTimeout(async () => { if (window.sistemaFinanciero) await window.sistemaFinanciero.guardar(estado); }, 10); };
+
+    async function agregarMeta() {
+      const elNombre = document.getElementById('meta-nombre'); const elPrecio = document.getElementById('meta-precio'); const elDivisa = document.getElementById('meta-divisa');
+      const nombre = elNombre.value.trim(); const precio = obtenerValorNumerico(elPrecio.value); const divisa = elDivisa ? elDivisa.value : 'COP';
+      if (!nombre || precio <= 0) return await customAlert("Asigna un nombre y un valor válido.");
+      estado.metas.push({ id: Date.now(), nombre, precio, divisa });
+      if (elNombre) elNombre.value = ''; if (elPrecio) elPrecio.value = '';
+      actualizarUI();
+      if (window.sistemaFinanciero) await window.sistemaFinanciero.guardar(estado);
+    }
+
+    window.quitarMeta = function (id, e) { e.stopPropagation(); estado.metas = estado.metas.filter(m => m.id !== id); if (estado.metaSeleccionadaId === id) estado.metaSeleccionadaId = null; actualizarUI(); setTimeout(async () => { if (window.sistemaFinanciero) await window.sistemaFinanciero.guardar(estado); }, 10); };
+    window.seleccionarMeta = function (id) { estado.metaSeleccionadaId = (estado.metaSeleccionadaId === id) ? null : id; actualizarUI(); };
+
+    async function agregarSubActivo(tipo) {
+      const prefix = tipo === 'crypto' ? 'add-crypto' : 'add-stock';
+      const elName = document.getElementById(`${prefix}-name`); const elPct = document.getElementById(`${prefix}-pct`);
+      const nombre = elName.value.trim().toUpperCase(); const pct = parseFloat(elPct.value);
+      if (!nombre || isNaN(pct) || pct <= 0 || pct > 100) return await customAlert("Símbolo y porcentaje (1-100) válidos requeridos.");
+
+      const targetArr = tipo === 'crypto' ? estado.billeteras.cryptoData : estado.billeteras.accionesData;
+      const currentTotal = targetArr.reduce((acc, c) => acc + c.pct, 0);
+      if (currentTotal + pct > 100) return await customAlert(`El portafolio no puede exceder 100%. Disponible: ${100 - currentTotal}%`);
+
+      targetArr.push({ id: Date.now(), nombre, pct });
+      if (elName) elName.value = ''; if (elPct) elPct.value = '';
+      actualizarUI();
+      if (window.sistemaFinanciero) await window.sistemaFinanciero.guardar(estado);
+    }
+
+    window.eliminarSubActivo = function (tipo, id) {
+      if (tipo === 'crypto') estado.billeteras.cryptoData = estado.billeteras.cryptoData.filter(c => c.id !== id);
+      else estado.billeteras.accionesData = estado.billeteras.accionesData.filter(a => a.id !== id);
+      actualizarUI(); setTimeout(async () => { if (window.sistemaFinanciero) await window.sistemaFinanciero.guardar(estado); }, 10);
+    };
+
+    window.editarTope = async function (categoria) {
+      const valorActual = formatearMoneda(estado.presupuestos[categoria]);
+      const nuevoValor = await customPrompt(`Ingresa el nuevo límite máximo para [${categoria}] en la quincena (Número crudo, actual: ${valorActual}):`);
+      if (nuevoValor && !isNaN(nuevoValor)) {
+        estado.presupuestos[categoria] = parseFloat(nuevoValor);
+        actualizarUI();
+        if (window.sistemaFinanciero) await window.sistemaFinanciero.guardar(estado);
+      }
+    };
+
+    // --- RENDERIZADO CENTRAL ---
+    function actualizarUI() {
+      try {
+        const montoInput = obtenerValorNumerico(document.getElementById('input-monto')?.value);
+        const totalGastosVariables = estado.gastosQuincena.reduce((acc, curr) => acc + curr.monto, 0);
+        const totalFijosMensual = estado.gastosFijos.reduce((acc, curr) => acc + curr.monto, 0);
+        const provisionFijaQuincenal = totalFijosMensual / 2;
+        const capitalLibre = montoInput - provisionFijaQuincenal - totalGastosVariables;
+        const fugaMensualProyectada = (totalGastosVariables * 2) + totalFijosMensual;
+        const baseAportesContado = estado.inversiones.acciones + estado.inversiones.oro + estado.inversiones.crypto + estado.inversiones.usd;
+        const valuacionVisualMercado = baseAportesContado * estado.ajustes.volatilidadDesfase;
+
+        const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
+
+        setTxt('ui-quincena', estado.quincenaActual);
+        setTxt('ui-mes-display', (estado.quincenaActual / 2).toFixed(1));
+        setTxt('ui-capital-total', formatearMoneda(valuacionVisualMercado));
+        setTxt('ui-emergencia', formatearMoneda(estado.fondoEmergencia));
+        setTxt('ui-transporte', formatearMoneda(provisionFijaQuincenal));
+        setTxt('ui-fijos-suma-mensual', formatearMoneda(totalFijosMensual));
+        setTxt('ui-fijos-suma-q', formatearMoneda(provisionFijaQuincenal));
+        setTxt('ui-p-acc', formatearMoneda(estado.inversiones.acciones));
+        setTxt('ui-p-oro', formatearMoneda(estado.inversiones.oro));
+        setTxt('ui-p-cry', formatearMoneda(estado.inversiones.crypto));
+        setTxt('ui-p-usd', formatearMoneda(estado.inversiones.usd));
+        setTxt('ui-dian-actual', formatearMoneda(estado.ingresosAcumulados));
+        setTxt('ui-gastos-total', `Total Mes Est.: ${formatearMoneda(fugaMensualProyectada)}`);
+
+        const barDian = document.getElementById('ui-dian-bar');
+        if (barDian) barDian.style.width = Math.min((estado.ingresosAcumulados / 65000000) * 100, 100) + '%';
+
+        const panelInst = document.getElementById('panel-instrucciones');
+        if (panelInst) {
+          if (estado.quincenaActual + 1 <= 2) {
+            panelInst.innerHTML = `Fase Inicial: Acumula capital antes de invertir.`;
+          } else {
+            if (capitalLibre > 0) {
+              panelInst.innerHTML = `Provisión Fijos (Q): -${formatearMoneda(provisionFijaQuincenal)}<br>Variables (Q): -${formatearMoneda(totalGastosVariables)}<br>Disponible para DCA: <span style="color:var(--green); font-weight:bold;">${formatearMoneda(capitalLibre)}</span>`;
+            } else {
+              panelInst.innerHTML = `<span style="color:var(--red); font-weight:bold;">⚠️ Alerta de Liquidez: Costos sobrepasan ingresos.</span>`;
+            }
+          }
+        }
+
+        const renderList = (containerId, dataArray, emptyMsg, renderItem) => {
+          const container = document.getElementById(containerId);
+          if (!container) return;
+          container.innerHTML = '';
+          if (dataArray.length === 0) {
+            container.innerHTML = `<span style="color:var(--gray); font-size:0.85rem;">${emptyMsg}</span>`;
+          } else {
+            dataArray.forEach(item => container.appendChild(renderItem(item)));
+          }
+        };
+
+        renderList('lista-gastos', estado.gastosQuincena, "Sin consumos reportados.", g => {
+          const div = document.createElement('div'); div.className = 'gasto-item-row';
+          const colorClase = colorCategorias[g.tag] ? colorCategorias[g.tag].class : "tag-varios";
+          div.innerHTML = `<div><span class="tag-pill ${colorClase}">${g.tag}</span> <span style="color:var(--white);">${g.detalle}</span></div>
+                           <div><span style="font-weight:bold; color:var(--red);">${formatearMoneda(g.monto)}</span> <span style="cursor:pointer; margin-left:8px;" onclick="eliminarGasto(${g.id})">🗑️</span></div>`;
+          return div;
+        });
+
+        renderList('lista-fijos', estado.gastosFijos, "Sin obligaciones formales.", f => {
+          const div = document.createElement('div');
+          div.style = "background:rgba(0,0,0,0.02); border:1px solid var(--glass-border); padding:12px; border-radius:8px; display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;";
+          div.innerHTML = `<div style="color:var(--white); font-weight:bold;">📍 ${f.nombre}</div>
+                           <div style="display:flex; gap:15px; align-items:center;">
+                              <div style="text-align:right;">
+                                 <div style="font-size:0.65rem; color:var(--gray);">Mes: ${formatearMoneda(f.monto)}</div>
+                                 <div style="color:var(--blue); font-weight:bold; font-size:0.8rem;">Ret. Q: ${formatearMoneda(f.monto / 2)}</div>
+                              </div>
+                              <span style="cursor:pointer; border-left:1px solid var(--glass-border); padding-left:10px;" onclick="eliminarFijo(${f.id})">🗑️</span>
+                           </div>`;
+          return div;
+        });
+
+        renderList('lista-metas', estado.metas, "Añade una meta para simular.", m => {
+          const div = document.createElement('div');
+          div.className = `meta-item ${estado.metaSeleccionadaId === m.id ? 'selected' : ''}`;
+          div.onclick = () => seleccionarMeta(m.id);
+          div.innerHTML = `<div class="flex-between"><strong>🎯 ${m.nombre}</strong><span onclick="quitarMeta(${m.id}, event)">❌</span></div>
+                           <div style="font-size:0.75rem; color:var(--gray); margin-top:2px;">Precio: ${formatearMoneda(m.precio)} <span style="color:var(--gold)">${m.divisa}</span></div>`;
+          return div;
+        });
+
+        procesarCalculadoraMeta(capitalLibre);
+        renderizarGraficosYPresupuestos();
+        renderizarBoveda();
+
+        try {
+          if (charts.historico && charts.distribucion && typeof charts.historico.update === 'function') {
+            charts.historico.data.labels = estado.historialPatrimonio.map((_, i) => `Q${i}`);
+            charts.historico.data.datasets[0].data = estado.historialPatrimonio.map(v => v * estado.ajustes.volatilidadDesfase);
+            if (!estado.historialGastosFuga || estado.historialGastosFuga.length !== estado.historialPatrimonio.length) estado.historialGastosFuga = Array(estado.historialPatrimonio.length).fill(0);
+            charts.historico.data.datasets[1].data = estado.historialGastosFuga;
+            charts.historico.update();
+
+            if (baseAportesContado > 0) {
+              charts.distribucion.data.datasets[0].data = [estado.inversiones.acciones, estado.inversiones.oro, estado.inversiones.crypto, estado.inversiones.usd];
+              charts.distribucion.data.datasets[0].backgroundColor[1] = estado.ajustes.colorAcento;
+            }
+            charts.distribucion.update();
+          }
+        } catch (e) { console.error("Error refrescando Chart.js histórico:", e); }
+      } catch (globalError) { console.error("Error en actualizarUI:", globalError); }
+    }
+
+    function procesarCalculadoraMeta(capitalLibreBase) {
+      const calcContainer = document.getElementById('calc-meta-content');
+      if (!calcContainer) return;
+      if (!estado.metaSeleccionadaId) {
+        calcContainer.innerHTML = `<p style="color: var(--gray);">Haz clic sobre una meta de la lista para calcular opciones temporales de ahorro.</p>`;
+        return;
+      }
+
+      const meta = estado.metas.find(m => m.id === estado.metaSeleccionadaId);
+      if (!meta) { estado.metaSeleccionadaId = null; return; }
+
+      let precioEnCOP = meta.precio;
+      if (meta.divisa === 'USD') precioEnCOP = meta.precio * estado.tasasCambio.USD;
+      if (meta.divisa === 'EUR') precioEnCOP = meta.precio * estado.tasasCambio.EUR;
+
+      const baseAhorro = capitalLibreBase > 0 ? capitalLibreBase : 1058022;
+      const qDefecto = Math.ceil(precioEnCOP / baseAhorro);
+
+      calcContainer.innerHTML = `
+      <div style="font-weight:bold; color:var(--white);">🎯 ${meta.nombre} <span style="font-size:0.7rem; color:var(--gray); font-weight:normal;">(${formatearMoneda(meta.precio)} ${meta.divisa || 'COP'})</span></div>
+      <div style="font-size:0.75rem; color:var(--gold-light);">≈ ${formatearMoneda(precioEnCOP)}</div>
+      <div style="margin-top:5px;">
+        <label class="metric-title">Ajustar Plazo Deseado:</label>
+        <div class="flex-between" style="gap:10px;">
+          <input type="range" id="range-plazo" min="1" max="48" value="${qDefecto}" style="width:70%; accent-color:var(--gold);">
+          <span id="label-plazo" style="font-weight:bold; color:var(--gold);">${qDefecto} Qs</span>
         </div>
-        <button class="btn red-btn" id="btn-add-gasto">Añadir Registro</button>
       </div>
+      <div id="resultado-simulador" style="margin-top:6px; padding:8px; background:rgba(0,0,0,0.1); border-radius:8px; border:1px solid var(--glass-border); font-size:0.7rem;"></div>
+    `;
 
-      <div class="gasto-history">
-        <div class="metric-title">Historial del Periodo Corriente</div>
-        <div id="lista-gastos"></div>
-      </div>
-    </div>
+      const slider = document.getElementById('range-plazo');
+      const resBox = document.getElementById('resultado-simulador');
 
-    <div class="card col-span-8">
-      <div class="metric-title">Métricas de Consumo Quincenal</div>
-      <div class="chart-container large"><canvas id="chart-gastos"></canvas></div>
-    </div>
-  </div>
+      if (slider) {
+        slider.addEventListener('input', (e) => {
+          const qs = parseInt(e.target.value);
+          document.getElementById('label-plazo').innerText = `${qs} Qs`;
+          const cuota = precioEnCOP / qs;
+          const pct = (cuota / baseAhorro) * 100;
+          if (cuota > baseAhorro) resBox.innerHTML = `<span style="color:var(--red)">⚠️ Plazo inviable. Exige ${formatearMoneda(cuota)} quincenales, superando tu caja de ${formatearMoneda(baseAhorro)}.</span>`;
+          else resBox.innerHTML = `• Retención por Q: <strong>${formatearMoneda(cuota)}</strong><br>• Absorbe el <strong>${pct.toFixed(1)}%</strong> del excedente.<br>• Capital restante DCA: <strong>${formatearMoneda(baseAhorro - cuota)}</strong>`;
+        });
+        slider.dispatchEvent(new Event('input'));
+      }
+    }
 
-  <script src="renderer.js"></script>
+    function renderizarGraficosYPresupuestos() {
+      const agrupadosQuincena = { "Alimentación": 0, "Transporte": 0, "Ocio": 0, "Servicios": 0, "Varios": 0 };
+      const agrupadosMensual = { "Alimentación": 0, "Transporte": 0, "Ocio": 0, "Servicios": 0, "Varios": 0 };
+      let hayEgresos = false;
+
+      estado.gastosQuincena.forEach(g => {
+        if (agrupadosQuincena[g.tag] !== undefined) {
+          agrupadosQuincena[g.tag] += g.monto;
+          agrupadosMensual[g.tag] += g.monto * 2;
+          hayEgresos = true;
+        }
+      });
+
+      const containerPresupuestos = document.getElementById('lista-presupuestos');
+      if (containerPresupuestos) {
+        containerPresupuestos.innerHTML = '';
+        Object.keys(estado.presupuestos).forEach(cat => {
+          const tope = estado.presupuestos[cat];
+          const gastado = agrupadosQuincena[cat] || 0;
+          const pct = tope > 0 ? Math.min((gastado / tope) * 100, 100) : 0;
+          let colorStatus = '#10B981';
+          if (pct > 75) colorStatus = '#D4AF37';
+          if (pct >= 100) colorStatus = '#EF4444';
+
+          const box = document.createElement('div');
+          box.style = "background:rgba(0,0,0,0.03); padding:12px; border-radius:10px; border:1px solid var(--glass-border);";
+          box.innerHTML = `
+          <div class="flex-between" style="font-size:0.75rem; margin-bottom:6px;"><strong style="color:var(--white)">${cat}</strong><span style="color:${colorStatus}; font-weight:bold;">${pct.toFixed(0)}%</span></div>
+          <div class="budget-bar-bg" onclick="editarTope('${cat}')" title="Clic para cambiar límite"><div class="budget-bar-fill" style="width:${pct}%; background-color:${colorStatus};"></div></div>
+          <div style="font-size:0.65rem; color:var(--gray); margin-top:6px; text-align:right;">${formatearMoneda(gastado)} / ${formatearMoneda(tope)}</div>
+        `;
+          containerPresupuestos.appendChild(box);
+        });
+      }
+
+      const copiaBarrasMensual = { ...agrupadosMensual };
+      let totalFijosMensual = 0;
+      estado.gastosFijos.forEach(f => {
+        copiaBarrasMensual[f.nombre] = f.monto;
+        totalFijosMensual += f.monto;
+        if (f.monto > 0) hayEgresos = true;
+      });
+
+      const copiaDonaMensual = { ...agrupadosMensual };
+      if (totalFijosMensual > 0) copiaDonaMensual["Costos Fijos"] = totalFijosMensual;
+
+      try {
+        if (charts.gastos && typeof charts.gastos.update === 'function') {
+          charts.gastos.data.labels = Object.keys(copiaBarrasMensual);
+          charts.gastos.data.datasets[0].data = Object.values(copiaBarrasMensual);
+          charts.gastos.data.datasets[0].backgroundColor = Object.keys(copiaBarrasMensual).map(l => colorCategorias[l] ? colorCategorias[l].bg : "rgba(59, 130, 246, 0.5)");
+          charts.gastos.update();
+        }
+
+        if (charts.miniGastos && typeof charts.miniGastos.update === 'function') {
+          if (hayEgresos) {
+            charts.miniGastos.data.labels = Object.keys(copiaDonaMensual);
+            charts.miniGastos.data.datasets[0].data = Object.values(copiaDonaMensual);
+            charts.miniGastos.data.datasets[0].backgroundColor = Object.keys(copiaDonaMensual).map(l => l === "Costos Fijos" ? "rgba(59, 130, 246, 0.8)" : (colorCategorias[l] ? colorCategorias[l].bg : "rgba(148, 163, 184, 0.5)"));
+          } else {
+            charts.miniGastos.data.labels = ['Sin Gastos'];
+            charts.miniGastos.data.datasets[0].data = [1];
+            charts.miniGastos.data.datasets[0].backgroundColor = ['rgba(255,255,255,0.05)'];
+          }
+          charts.miniGastos.update();
+        }
+      } catch (e) { console.error("Error en charts:", e); }
+    }
+
+    function renderizarBoveda() {
+      if (!document.getElementById('bov-nu-total')) return;
+
+      document.getElementById('bov-nu-total').innerText = formatearMoneda(estado.fondoEmergencia);
+      document.getElementById('bov-nu-emergencia').innerText = formatearMoneda(estado.fondoEmergencia);
+
+      const totalCrypto = estado.inversiones.crypto * estado.ajustes.volatilidadDesfase;
+      document.getElementById('bov-lemon-total').innerText = formatearMoneda(totalCrypto);
+
+      const totalArq = (estado.inversiones.acciones + estado.inversiones.usd) * estado.ajustes.volatilidadDesfase;
+      document.getElementById('bov-arq-total').innerText = formatearMoneda(totalArq);
+      document.getElementById('bov-arq-usd').innerText = formatearMoneda(estado.inversiones.usd * estado.ajustes.volatilidadDesfase);
+
+      const cContainer = document.getElementById('lista-crypto');
+      if (cContainer) {
+        cContainer.innerHTML = '';
+        estado.billeteras.cryptoData.forEach(c => {
+          const valorEnDinero = totalCrypto * (c.pct / 100);
+          cContainer.innerHTML += `<div class="sub-asset-row" style="border-left-color: var(--lemon);"><span>${c.nombre} <span style="color:var(--gray); font-size:0.65rem;">(${c.pct}%)</span></span><div style="display:flex; gap:10px; align-items:center;"><span>${formatearMoneda(valorEnDinero)}</span><span style="cursor:pointer;" onclick="eliminarSubActivo('crypto', ${c.id})">❌</span></div></div>`;
+        });
+      }
+
+      const aContainer = document.getElementById('lista-acciones');
+      if (aContainer) {
+        aContainer.innerHTML = '';
+        const totalAcciones = estado.inversiones.acciones * estado.ajustes.volatilidadDesfase;
+        estado.billeteras.accionesData.forEach(a => {
+          const valorEnDinero = totalAcciones * (a.pct / 100);
+          aContainer.innerHTML += `<div class="sub-asset-row" style="border-left-color: var(--arq);"><span>${a.nombre} <span style="color:var(--gray); font-size:0.65rem;">(${a.pct}%)</span></span><div style="display:flex; gap:10px; align-items:center;"><span>${formatearMoneda(valorEnDinero)}</span><span style="cursor:pointer;" onclick="eliminarSubActivo('acciones', ${a.id})">❌</span></div></div>`;
+        });
+      }
+
+      const totalFijosMensual = estado.gastosFijos.reduce((acc, curr) => acc + curr.monto, 0);
+      const presupuestoMensual = Object.values(estado.presupuestos).reduce((acc, curr) => acc + (curr * 2), 0);
+      const costoVidaMensual = totalFijosMensual + presupuestoMensual;
+
+      document.getElementById('runway-costo-mes').innerText = formatearMoneda(costoVidaMensual);
+
+      const sliderMeses = document.getElementById('runway-meses');
+      if (sliderMeses) {
+        const calcularRunway = () => {
+          const meses = parseInt(sliderMeses.value);
+          document.getElementById('runway-meses-label').innerText = meses;
+          const capitalObjetivo = costoVidaMensual * meses;
+          const patrimonioActual = totalCrypto + totalArq + estado.fondoEmergencia;
+
+          document.getElementById('runway-objetivo').innerText = formatearMoneda(capitalObjetivo);
+          document.getElementById('runway-actual').innerText = formatearMoneda(patrimonioActual);
+
+          let pct = capitalObjetivo > 0 ? (patrimonioActual / capitalObjetivo) * 100 : 0;
+          if (pct > 100) pct = 100;
+
+          const bar = document.getElementById('runway-bar');
+          bar.style.width = `${pct}%`;
+          bar.style.background = pct >= 100 ? 'var(--green)' : 'var(--gold)';
+
+          const msj = document.getElementById('runway-mensaje');
+          if (patrimonioActual >= capitalObjetivo) {
+            msj.innerHTML = `<span style="color:var(--green)">¡Autonomía lograda! Tienes tu costo de vida cubierto.</span>`;
+          } else {
+            msj.innerHTML = `Faltan <strong>${formatearMoneda(capitalObjetivo - patrimonioActual)}</strong> para asegurar autonomía.`;
+          }
+        };
+        sliderMeses.oninput = calcularRunway;
+        calcularRunway();
+      }
+    }
+
+    function actualizarReloj() {
+      try {
+        const el = document.getElementById('ui-reloj');
+        if (!el) return;
+        const tick = () => {
+          const d = new Date();
+          const conf = estado.ajustes?.formato || {};
+          let horas = d.getHours();
+          let mins = d.getMinutes().toString().padStart(2, '0');
+          let ampm = '';
+          if (conf.formatoHora === '12h') {
+            ampm = horas >= 12 ? ' PM' : ' AM';
+            horas = horas % 12 || 12;
+          }
+          horas = horas.toString().padStart(2, '0');
+          el.innerText = `${horas}:${mins}${ampm}`;
+        };
+        tick();
+        setInterval(tick, 1000);
+      } catch (e) { }
+    }
+
+    function inicializarGraficosJS() {
+      try {
+        if (typeof Chart === 'undefined') { console.warn("Chart.js Offline."); return; }
+        const esClaro = estado.ajustes.tema === 'light';
+        const gridColor = esClaro ? 'rgba(0,0,0,0.04)' : 'rgba(255,255,255,0.04)';
+        Chart.defaults.color = esClaro ? '#64748B' : '#94A3B8';
+
+        const ctxHist = document.getElementById('chart-historico')?.getContext('2d');
+        if (ctxHist) charts.historico = new Chart(ctxHist, { type: 'line', data: { labels: [], datasets: [{ label: 'Ahorro Invertido', data: [], borderColor: estado.ajustes.colorAcento, backgroundColor: 'rgba(212,175,55,0.01)', borderWidth: 2, pointRadius: 1, fill: true, tension: 0.2 }, { label: 'Fuga Total', data: [], borderColor: '#EF4444', backgroundColor: 'transparent', borderWidth: 2, borderDash: [5, 5], pointRadius: 0, tension: 0.3 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { return formatearMoneda(c.parsed.y); } } } }, scales: { y: { grid: { color: gridColor } }, x: { grid: { display: false } } } } });
+
+        const ctxDist = document.getElementById('chart-distribucion')?.getContext('2d');
+        if (ctxDist) charts.distribucion = new Chart(ctxDist, { type: 'doughnut', data: { labels: ['ETFs', 'Oro', 'Crypto', 'USD'], datasets: [{ data: [25, 25, 25, 25], backgroundColor: ['#3B82F6', estado.ajustes.colorAcento, '#EF4444', '#10B981'], borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '75%', plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { return formatearMoneda(c.parsed); } } } } } });
+
+        const ctxMini = document.getElementById('chart-mini-gastos')?.getContext('2d');
+        if (ctxMini) charts.miniGastos = new Chart(ctxMini, { type: 'doughnut', data: { labels: ['Sin Gastos'], datasets: [{ data: [1], backgroundColor: ['rgba(255,255,255,0.05)'], borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { return c.label !== 'Sin Gastos' ? formatearMoneda(c.parsed) : '0'; } } } } } });
+
+        const ctxGastos = document.getElementById('chart-gastos')?.getContext('2d');
+        if (ctxGastos) charts.gastos = new Chart(ctxGastos, { type: 'bar', data: { labels: [], datasets: [{ label: 'Egresos', data: [], backgroundColor: '#EF4444', borderWidth: 0, borderRadius: 6 }] }, options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { return formatearMoneda(c.parsed.x); } } } }, scales: { x: { grid: { color: gridColor }, beginAtZero: true }, y: { grid: { display: false } } } } });
+      } catch (e) { console.error("Error Chart.js:", e); }
+    }
+
+    function inicializarGraficoTV(simbolo) {
+      try {
+        const container = document.getElementById('tradingview_crypto');
+        if (!container) return;
+        container.innerHTML = '';
+        if (typeof TradingView !== 'undefined') {
+          new TradingView.widget({ "autosize": true, "symbol": simbolo, "interval": "D", "timezone": "America/Bogota", "theme": estado.ajustes.tema === 'light' ? 'light' : 'dark', "style": "3", "locale": "es", "enable_publishing": false, "backgroundColor": "rgba(0, 0, 0, 0)", "gridColor": "rgba(255, 255, 255, 0.05)", "hide_top_toolbar": true, "hide_legend": true, "save_image": false, "container_id": "tradingview_crypto" });
+        }
+      } catch (e) { }
+    }
+
+    async function ejecutarSincronizacionAPI(silencioso = false) {
+      const btn = document.getElementById('btn-sincronizar');
+      const btnAjustes = document.getElementById('btn-sincronizar-ajustes');
+      if (!silencioso) {
+        if (btn) btn.innerText = "Conectando...";
+        if (btnAjustes) btnAjustes.innerText = "Conectando...";
+      }
+
+      try {
+        const resDivisas = await fetch('https://open.er-api.com/v6/latest/USD');
+        if (resDivisas.ok) {
+          const dataDivisas = await resDivisas.json();
+          estado.tasasCambio.USD = dataDivisas.rates.COP;
+          estado.tasasCambio.EUR = (1 / dataDivisas.rates.EUR) * dataDivisas.rates.COP;
+        }
+        const resCrypto = await fetch('https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT');
+        if (resCrypto.ok) {
+          const dataCrypto = await resCrypto.json();
+          estado.tasasCambio.BTC = parseFloat(dataCrypto.price);
+        }
+
+        estado.ajustes.volatilidadDesfase = 1 + ((Math.random() * 0.08) - 0.04);
+
+        const uiUsd = document.getElementById('api-usd'); if (uiUsd) uiUsd.innerText = formatearMoneda(estado.tasasCambio.USD);
+        const uiBtc = document.getElementById('api-btc'); if (uiBtc) uiBtc.innerText = formatearMoneda(estado.tasasCambio.BTC);
+
+        if (!silencioso) {
+          if (btn) { btn.innerText = "¡Sincronizado!"; btn.style.color = "#10B981"; }
+          if (btnAjustes) { btnAjustes.innerText = "¡Sincronizado!"; btnAjustes.style.color = "#10B981"; }
+        }
+
+        actualizarUI();
+        if (window.sistemaFinanciero && !silencioso) await window.sistemaFinanciero.guardar(estado);
+
+        if (!silencioso) {
+          setTimeout(() => {
+            if (btn) { btn.innerText = "Sincronizar APIs"; btn.style.color = "var(--white)"; }
+            if (btnAjustes) { btnAjustes.innerText = "Re-Sincronizar APIs"; btnAjustes.style.color = "var(--white)"; }
+          }, 3000);
+        }
+      } catch (error) {
+        if (!silencioso) {
+          if (btn) { btn.innerText = "Error API."; btn.style.color = "var(--red)"; }
+          if (btnAjustes) { btnAjustes.innerText = "Error API."; btnAjustes.style.color = "var(--red)"; }
+          setTimeout(() => {
+            if (btn) { btn.innerText = "Sincronizar APIs"; btn.style.color = "var(--white)"; }
+            if (btnAjustes) { btnAjustes.innerText = "Re-Sincronizar APIs"; btnAjustes.style.color = "var(--white)"; }
+          }, 3000);
+        }
+      }
+    }
+  </script>
 </body>
+
 </html>
